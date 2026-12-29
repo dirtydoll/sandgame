@@ -79,7 +79,7 @@ const veil=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
 }));veil.frustumCulled=false;veil.renderOrder=10;scene.add(veil);
 let clearColor=new T.Color(0xd4d3c9),sandColor=new T.Color(0xb09b88);
 function update(dt){
- t+=dt;drain(dt);
+ t+=dt;legacyStep(dt);drain(dt);
  encounter(dt);crossStep(dt);magicStep(dt);cargoStep(dt);closeGuard(dt);polish(dt);grip();contact();hud.style.setProperty("--life",hp+"%");debris(dt);floorView();details();showRidge(dt);obsidian.sync();
  if(home){
  let d=hypot(x-home.x,z-home.z);
@@ -129,7 +129,7 @@ function update(dt){
  followHero(dt,x-oldX,z-oldZ);renderSpell(dt);if(!reduced&&rushTime>0)camera.rotation.z+=.022*sin(pi*rushTime/.22);windRoll(dt);
  recenter(x,z);
  sky.position.copy(camera.position);
- if(enclosed)beacon.visible=false;
+ bearingUI();if(!detected())beacon.visible=false;
  if(beacon.visible){
  // Depth testing clips individual pixels. These two rays also suppress the
  // entire halo when the centre is occluded from the eye or the shoulder.

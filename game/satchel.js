@@ -1,5 +1,5 @@
 'use strict';
-const bundleLimit=5,itemNames=['Доски','Ткань','Припасы','Печать солнца','Янтарный посох',...incantations.slice(1),'Мана'];
+const bundleLimit=5,itemNames=['Доски','Ткань','Припасы','Печать солнца','Янтарный посох',...incantations.slice(1),'Мана','Чертёж · чешуя','Чертёж · панцирь'];
 function stackSlots(n){return Math.ceil(n/bundleLimit)}
 function weight(){return stackSlots(boards)+stackSlots(cloth)+stackSlots(loot)}
 function fits(n){return Math.max(0,bundleLimit*(capacity()-weight()+stackSlots(n))-n)}
@@ -55,7 +55,14 @@ function lootModel(i){
  piece(g,new T.TorusGeometry(.158,.029,8,32),shine,0,.29,0);
  piece(g,new T.OctahedronGeometry(.106),amber,0,.29,0);
  for(let j=0;j<8;j++){let a=j*pi/4;box(.214*sin(a),.29+.214*cos(a),0,.046,.091,.044,shine).rotation.z=-a}
-  }else if(i===8){
+  }else if(i>=9){
+ let vellum=new T.MeshStandardMaterial({color:0xffe2ac,roughness:.84});
+ box(0,.245,0,.36,.4,.024,vellum);
+ for(let side of [-1,1])bar(0,.245+side*.198,0,.042,.46,vellum).rotation.z=pi/2;
+ for(let j=0;j<4;j++)box(0,.165+j*.06,.019,.14+j*.03,.036,.012,i===9?canvasTan:edge);
+ piece(g,new T.TorusGeometry(.12,.014,6,24),shine,0,.61,0);
+ box(0,.61,0,.082,.082,.048,shine).rotation.z=pi/4
+ }else if(i===8){
  piece(g,new T.OctahedronGeometry(.18),mineral,0,.38,0).scale.y=1.74;
  let glow=new T.MeshBasicMaterial({color:0x72fff6});
  for(let j of [-1,1])piece(g,new T.TorusGeometry(.237,.014,6,28),glow,0,.38,0).rotation.x=j*.96;
@@ -97,17 +104,17 @@ function nearDrop(){
 function gather(d){
  const h=currentRoom()?.[2],data=h?home.cargo:cargo;
  if(!data?.drops.includes(d))return;
- let old=[boards,cloth,loot,charm,hasStaff,knownRunes,mana],n=d.n;
+ let old=[boards,cloth,loot,charm,hasStaff,knownRunes,mana,heritage.scroll],n=d.n;
  if(d.type<3){
  n=Math.min(n,fits(old[d.type]));if(!n)return tell('Рюкзак полон · предмет остался на земле');
  if(!d.type)boards+=n;else if(d.type===1)cloth+=n;else loot+=n
  }else if(d.type===3){if(home||pocket||charm)return;charm=true}
  else if(d.type===8){n=Math.min(manaCap-mana,d.n);if(!n)return tell('Мана полна');mana+=n}
- else if(d.type===4)hasStaff=true;
+ else if(d.type>=9)heritage.scroll|=1<<(d.type-9);else if(d.type===4)hasStaff=true;
  else knownRunes|=1<<(d.type-4);
  let index=data.drops.indexOf(d);d.n-=n;if(!d.n)data.drops.splice(index,1);
  if(!save()){
- [boards,cloth,loot,charm,hasStaff,knownRunes,mana]=old;
+ [boards,cloth,loot,charm,hasStaff,knownRunes,mana,heritage.scroll]=old;
  if(!d.n)data.drops.splice(index,0,d);d.n+=n;return
  }
  if(d.type===2)hp=Math.min(100,hp+12);
@@ -127,12 +134,13 @@ function spill({h,o}){
  let page=[1,2,3].find(i=>!(knownRunes>>i&1));
  if(page)goods.push(4+page);
  goods.push(1,2);
+ if((realm.seed%4===3||round%4===0)&&heritage.recipes!==3&&!heritage.scroll)goods.push(heritage.recipes===1?10:9);
  const p=o.position,prior=data.drops.length;
  let offsets=[[0,-.54],[-.59,-.19],[.56,-.17],[-.53,-.74],[.43,-.75]];
  for(let [j,type] of goods.entries()){
  let [u,v]=offsets[j],a=p.x+u,b=p.z+v,k=h?home.kind:kind;
  if(!inRoom([a,b],k)||!canTouch(p.x,p.z,a,b,p.y+.4,k)){a=p.x;b=p.z}
- data.drops.push({id:data.id+'/chest/'+type,type,n:type<3?2:1,a,b,y:elevation([a,b],k)+.148})
+ data.drops.push({id:data.id+'/chest/'+type,type,n:type<3?2+heritage.rank[2]:1,a,b,y:elevation([a,b],k)+.148})
  }
  data.opened=p.toArray();o.visible=false;if(h)home.left[slot]=false;
  if(!save()){delete data.opened;o.visible=true;if(h)home.left[slot]=true;data.drops.length=prior;return}

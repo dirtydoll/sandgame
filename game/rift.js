@@ -82,7 +82,7 @@ function crossStep(dt){
  inside=enclosed=!was;gatePlace(enclosed?0:entryIndex,enclosed);
  spellAge=1;sparks.visible=false;clearPools();for(let s of volley)s.obj.visible=false;
  renderer.shadowMap.needsUpdate=true;nearest=null;paper.hidden=true;
- tell(enclosed?'План P · бирюзовый путь к выходу':'Буря −2 маны/с · портал F за 700',2);
+ tell(enclosed?'План P · бирюзовый путь к выходу':'Буря истощает ману · портал F за 700',2);
  save()
  }
  crossFade=.26

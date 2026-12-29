@@ -7,7 +7,7 @@ def page(m=False,w=1152,h=648):
  p=browser.new_page(viewport=dict(width=w,height=h),is_mobile=m,has_touch=m)
  p.on('console',lambda msg:print(msg.type,msg.text[:1200],flush=True))
  p.on('pageerror',lambda e:print('ERROR',e,flush=True))
- p.goto(pathlib.Path('Wasteland-Vault.html').resolve().as_uri())
+ p.goto(pathlib.Path('Wasteland-Compass.html').resolve().as_uri())
  p.locator('#escape [data-do=go]').click()
  p.wait_for_function('typeof last!=="undefined"',timeout=60000)
  return p
@@ -24,7 +24,7 @@ def paused(w=800,h=450):
  p.on('pageerror',lambda e:print('ERROR',e,flush=True))
  p.on('console',lambda msg:print(msg.type,msg.text[:700],flush=True))
  p.add_init_script("""let requestNative=requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>fn.name==='frame'?0:requestNative(fn)""")
- p.goto(pathlib.Path('Wasteland-Vault.html').resolve().as_uri())
+ p.goto(pathlib.Path('Wasteland-Compass.html').resolve().as_uri())
  p.locator('#escape [data-do=go]').click()
  p.evaluate('async()=>{await ready;await new Promise(r=>setTimeout(r,120));update(.01)}')
  return p

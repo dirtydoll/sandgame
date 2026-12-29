@@ -26,7 +26,7 @@ function showPulse(){
  alarm.style.color=danger>=1?'#ffe6a2':'ivory'
 }
 function listen(dt){if(home){loud=burst=foot=0;showPulse();return}
- loud=Math.max(foot,burst);burst*=Math.exp(-dt*1.72);
+ loud=Math.max(foot,burst)*(1-heritage.rank[1]*.12);burst*=Math.exp(-dt*1.72);
  if(state==='open'||state==='flash'){
  const nearby=enclosed||hypot(x-centerX,z-centerZ)<=(kind>=9||kind===6?36:22);
  if(warned){
@@ -93,10 +93,14 @@ const thornGeo=new T.BufferGeometry();thornGeo.setAttribute('position',new T.Flo
 const thornMat=new T.LineBasicMaterial({color:0x57361e});
 for(let i=0;i<17;i++){let o=new T.LineSegments(thornGeo,thornMat);scene.add(o);thorns.push(o)}
 function windRoll(dt){
- if(home)return;
+ if(home||enclosed)return;
  crackle.opacity=reduced?.81:.83+.14*sin(5*t);
  for(let [i,o] of thorns.entries()){
  let u=x+((i*8.43+wind.value*.55-x+22)%44+44)%44-22,v=z+((i*15.53+sin(t+i)-z+22)%44+44)%44-22;
+ if((i===1||i===7||i===13)&&realm&&site.visible&&state!=='feed'){
+ const index=(i-1)/6,offset=18+index*15,side=sin(t*.77+index*2.3)*6.5;
+ u=centerX+(-2.2+side)*cos(rotation)+offset*sin(rotation);v=centerZ-(-2.2+side)*sin(rotation)+offset*cos(rotation)
+ }
  let size=.78+.19*(i%4);
  o.visible=!(site.visible&&obstruction(local(u,v),kind)||inRoom(local(u,v))&&site.visible||home&&(inRoom(coords(u,v,home),home.kind)||obstruction(coords(u,v,home),home.kind)));
  o.position.set(u,height(u,v)+.37*size+.21*abs(sin(t*4+i)),v);

@@ -49,20 +49,22 @@ function signal(){if(home)return;resetRift();
  round++;rotation=yaw;
  kind=9+(round-1)%3000;prepare(kind);
  attachLayout();createRealm(((campaign+Math.imul(round,0x9e3779b1))>>>0)||1);
- let range=kind>=9?55:kind===6?68:round===1?42:52;
+ let roll=Math.imul(realm.seed,1664525)>>>0;
+ let range=57+((roll>>>9)%28),skew=((roll>>>5)%37)-18;
+ if(abs(skew)<7)skew=skew<0?-7:7;
  if(kind<9&&kind!==6&&round>1&&hypot(x-range*sin(yaw)-centerX,z-range*cos(yaw)-centerZ)<19)range=33;
  if(home){
  let gap=kind>=9||home.kind>=9?94:kind===6||home.kind===6?80:46;
  let front=(x-home.x)*sin(yaw)+(z-home.z)*cos(yaw);
  if(hypot(x-range*sin(yaw)+2.2*cos(yaw)-home.x,z-range*cos(yaw)-2.2*sin(yaw)-home.z)<gap)range=front+gap+3
  }
- centerX=x-range*sin(yaw)+2.2*cos(yaw);centerZ=z-range*cos(yaw)-2.2*sin(yaw);
+ centerX=x-range*sin(yaw)+(2.2+skew)*cos(yaw);centerZ=z-range*cos(yaw)-(2.2+skew)*sin(yaw);
  base=terrain(centerX,centerZ)+3.55;
  site.position.set(centerX,base,centerZ);site.rotation.y=rotation;
  sun.target.position.copy(site.position);scene.add(sun.target);
  sun.position.copy(site.position).add(new V(-42,27,27));
  recenter(x,z,true);
- beacon.position.set(centerX-2.2*cos(rotation)+7.15*sin(rotation),Math.max(base+5.1,height(x,z)+4.6),centerZ+2.2*sin(rotation)+7.15*cos(rotation));beacon.visible=true;
+ beacon.position.set(centerX-2.2*cos(rotation)+7.15*sin(rotation),Math.max(base+5.1,height(x,z)+4.6),centerZ+2.2*sin(rotation)+7.15*cos(rotation));beacon.visible=detected();
  resetPulse();state='flash';remaining=3.4;visited=false;
  noticeTime=0;showPulse();save()
 }
@@ -110,7 +112,7 @@ function encounter(dt){
  if(state!=='wait'){
  let pulse=reduced?.8:.75+.25*sin(t*2.08);
  let life=state==='flash'?smooth(0,.64,3.4-remaining):warned?smooth(0,7,remaining):1;
- beacon.visible=range>11&&life>0;
+ beacon.visible=detected()&&range>11&&life>0;
  beacon.scale.setScalar(Math.max(2,range*(.084+.023*pulse)));
  beacon.material.opacity=life*smooth(11,20,range)*pulse;
  if(!site.visible){site.visible=true;renderer.shadowMap.needsUpdate=true}

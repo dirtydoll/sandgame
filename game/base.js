@@ -1,9 +1,9 @@
 const anchor=document.querySelector('#anchor'),goal=document.querySelector('#goal'),vault=document.querySelector('#vault');
-const storeKey='wasteland.vault.1';
+const storeKey='wasteland.compass.1';
 let charm=false,stock=0,atHome=false;
 const house=new T.Group();scene.add(house);
 function save(){
- const data={version:1,campaign,erosion,hub:!!home||failed||!hp,failed:failed||!hp,returns,mana,hp,round,hasStaff,useStaff,boards,cloth,loot,stock,planksHeld,fabricHeld,tool,large,runes:magicRecord(),visit:home||failed||!hp?null:currentVisit()};
+ const data={version:1,heritage,campaign,erosion,hub:!!home||failed||!hp,failed:failed||!hp,returns,mana,hp,round,hasStaff,useStaff,boards,cloth,loot,stock,planksHeld,fabricHeld,tool,large,runes:magicRecord(),visit:home||failed||!hp?null:currentVisit()};
  try{localStorage.setItem(storeKey,JSON.stringify(data));return true}
  catch{tell('Сохранение недоступно',4);return false}
 }
@@ -13,7 +13,7 @@ function restore(){
  const fresh=localStorage.getItem(storeKey)
  s=JSON.parse(fresh)||{}
  }catch{}
- campaign=s.campaign||Math.floor(Math.random()*2147483646)+1;erosion=s.erosion||0;home=null;atHome=house.visible=failed=false;built=true;pocket=null;charm=false;
+ heritage=Object.assign(newLegacy(),s.heritage);campaign=s.campaign||Math.floor(Math.random()*2147483646)+1;erosion=s.erosion||0;home=null;atHome=house.visible=failed=false;built=true;pocket=null;charm=false;
  returns=s.returns||0;round=s.round||0;stock=s.stock||0;planksHeld=s.planksHeld||0;fabricHeld=s.fabricHeld||0;
  boards=s.boards||0;cloth=s.cloth||0;loot=s.loot||0;tool=!!s.tool;large=!!s.large;
  hasStaff=!!s.hasStaff;useStaff=hasStaff&&!!s.useStaff;readRunes(s.runes);

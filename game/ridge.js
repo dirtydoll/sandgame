@@ -148,11 +148,11 @@ function toRock(){
 function depart(){
  if(!home||!hp)return;
  cleanTravel();home=null;atHome=house.visible=false;x=0;z=24;pitch=.04;
- recenter(x,z,true);landHero();signal();tell('Ищи огонь разлома · мана у магов',2)
+ recenter(x,z,true);landHero();signal();tell('Двигайся вперёд до сигнала компаса',2)
 }
 function abandon(){
  if(failed)return;
- failed=true;mana=boards=loot=cloth=0;large=hasStaff=tool=useStaff=false;readRunes({libraryRunes});
+ heritage.scroll=heritage.suit=heritage.dur=0;failed=true;mana=boards=loot=cloth=0;large=hasStaff=tool=useStaff=false;readRunes({libraryRunes});
  channel=picking=null;escapeGate.visible=false;resetCombat();equipUI();save()
 }
 function vaultRange(){return !!home&&hypot(x+3.88,z)<2.15}
@@ -168,7 +168,7 @@ function showRidge(dt){
  escapeGate.position.set(x-dist*sin(yaw),y,z-dist*cos(yaw));
  escapeGate.scale.setScalar(.53+.47*smooth(0,.74,f));portalFilm.uniforms.progress.value=f;portalFilm.uniforms.age.value=t;
  if(f>=1-1e-7){
- mana-=gatePrice;returns++;toRock();save();tell('Эвакуация завершена · разгрузи рюкзак слева',3)
+ mana-=gatePrice;heritage.recipes|=heritage.scroll;heritage.scroll=0;returns++;toRock();save();tell('Эвакуация завершена · разгрузи рюкзак слева',3)
  }}
  }
  energy.hidden=!hp;

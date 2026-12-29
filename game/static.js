@@ -51,9 +51,9 @@ function touchStatic(o){
  }
  data.touch=true;
  if(sparkDelay>0)return;
- sparkDelay=.48;chargedTime=.30;
+ heritage.jam=2;sparkDelay=.48;chargedTime=.30;
  let blocked=Math.min(6,wardHP);wardHP-=blocked;
- if(blocked<6){retreatCancel();cancelPick();hp=Math.max(0,hp-(6-blocked))}
+ if(blocked<6){retreatCancel();cancelPick();heritage.calm=0;hp=Math.max(0,hp-(6-blocked))}
  tell('Разряд · −'+(6-blocked)+' ♥ · шаг ×½',1);
  if(!hp)abandon();else save()
 }

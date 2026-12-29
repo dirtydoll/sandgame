@@ -165,7 +165,7 @@ function placeFoe(e,i){
 function takeHit(e){
  if(!inside||atHome||hp<=0||hurtCD>0)return;
  let block=Math.min(wardHP,e.hit);wardHP-=block;let loss=e.hit-block;if(loss){cancelPick();retreatCancel()}
- hp=Math.max(0,hp-loss);if(!hp)abandon();hurtCD=.32;tell(loss?e.title+' · −'+loss:'Щит · '+wardHP,.51)
+ loss=absorbHit(loss);hp=Math.max(0,hp-loss);if(!hp)abandon();hurtCD=.32;tell(loss?e.title+' · −'+loss:'Щит · '+wardHP,.51)
 }
 function lineOpen(p,a,b,h){
  return castLayout(kind,p.x,p.y+1.25,p.z,a-p.x,h-(p.y+1.25),b-p.z,.035)>.999

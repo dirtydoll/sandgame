@@ -4,8 +4,8 @@
 let campaign=0,realm=null,erosion=0;
 function flow(){
  if(!hp||crossing||crossFade>0)return 0;
- if(home||enclosed)return mana<1000?(home?4:1):0;
- return mana>(channel?700:0)?-2:0
+ if(home||enclosed)return mana<1000?(home?4:1)+heritage.rank[3]*.5:0;
+ return mana>(channel?700:0)?(-2+heritage.rank[3]*.5):0
 }
 function drain(dt){
  const rate=flow();if(!rate)return;

@@ -176,7 +176,7 @@ function pause(){
 }
 function drawMenu(help=false){
  menu.innerHTML=`<div class="crest">${icon('sigil')} <span>ХРЕБЕТ　 /　 ${started?'ПАУЗА':'ДОБЫТЧИК'}</span></div><h1>${help?'Управление':'Пустошь'}</h1>
- ${help?`<div class="guide">${['WASD　 Бег','Shift / Z　 Рывок','Пробел　 Прыжок','U　 Спринт','T　 Камера','O　 Осмотреть гнома','ЛКМ　 Палочка','K　 Удар','ПКМ　 Посох','Q　 Сменить оружие','J　 Активное оружие','Y / 1–4　 Руны','E　 Пелена / предметы','X　 Разобрать','F　 Склад / портал снаружи','G　 Забрать','V　 Сшить рюкзак','C　 Гвоздодёр','P　 План','I　 Рюкзак','R　 Перезагрузить','B　 Проверка тревоги','Esc　 Курсор / пауза','Shift + N　 Новая игра'].map(s=>`<div>${s}</div>`).join('')}</div>${btn('back','Назад')}`:
+ ${help?`<div class="guide">${['WASD　 Бег','Shift / Z　 Рывок','Пробел　 Прыжок','U　 Спринт','T　 Камера','O　 Осмотреть гнома','ЛКМ　 Палочка','K　 Удар','ПКМ　 Посох','Q　 Сменить оружие','J　 Активное оружие','Y / 1–4　 Руны','E　 Пелена / предметы','X　 Разобрать','F　 Склад / портал снаружи','G　 Забрать','V　 Сшить рюкзак','C　 Гвоздодёр','P　 План','I　 Рюкзак','R　 Перезагрузить','B　 Проверка тревоги','Esc　 Курсор / пауза','N　 Наследие','Shift + N　 Новая игра'].map(s=>`<div>${s}</div>`).join('')}</div>${btn('back','Назад')}`:
  `<p>${home?'Скальный приют':'Вылазка'}　 /　 ${returns} успешных возвращений</p>
  ${btn('go',(started?'Продолжить':home?'Войти в приют':'Вернуться в пески')+'　 →')}
  ${btn('help','Управление')}
@@ -198,6 +198,8 @@ menu.onclick=e=>{
  ;(el(`[data-do="${k}"]`,menu)||el('button',menu)).focus()
 }
 window.onyxKey=e=>{
+ if(lodge.open){if(e.code==='KeyN'||e.code==='Escape'){e.preventDefault();lodge.close()}e.stopImmediatePropagation();return}
+ if(!paused&&e.code==='KeyN'&&!e.shiftKey&&!e.repeat&&home&&!bagPanel.open&&!book.open){e.stopImmediatePropagation();showLodge();return}
  if(paused){
  if(e.code==='Escape'&&started){e.preventDefault();resume()}
  else if(!e.repeat&&['KeyH','KeyM','KeyL'].includes(e.code))el(`[data-do="${e.code[3]}"]`,menu)?.click()
@@ -214,7 +216,7 @@ function sync(){
  el('header strong',ui).textContent=home?'Скальный приют':inside?where.textContent:'Пустошь'
  el('header span',ui).textContent=home?'Склад слева   /   Верстак справа':enclosed?retreatGuide()+'   /   F снаружи · 700':channel?'Резерв портала 700':(mana>=700?'Портал F · 700':'Мана '+mana+' / 700')
  get('P').hidden=mapToggle.hidden
- el('#life b:last-child',ui).title='Максимум 1000 · портал 700';el('#draining').textContent=flow()>0?'+'+flow()+'/с':flow()<0?'БУРЯ  −2/с':'';
+ el('#life b:last-child',ui).title='Максимум 1000 · портал 700';el('#draining').textContent=flow()>0?'+'+flow()+'/с':flow()<0?'БУРЯ  −'+(-flow())+'/с':'';
  el('nav b',ui).textContent=weight()+'/'+capacity()
  const bars=ui.querySelectorAll('.line'),values=ui.querySelectorAll('#risk b,#life b')
  ;[loud,activity/capacityTime(),hp/100,mana/manaCap].forEach((v,i)=>pct(bars[i],v))
