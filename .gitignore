@@ -1,0 +1,13 @@
+/Wasteland-*.html
+/*.jpg
+/*.png
+/film/
+/refs/
+/files
+/container_bottle_clay_a01/
+node_modules/
+__pycache__/
+.venv/
+*.log
+*.zip
+.env*
