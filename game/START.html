@@ -1,0 +1,65 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"><title>Пустошь · Vault</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:#946344;color:ivory;font:14px Arial,sans-serif}
+canvas[hidden],#effects button[hidden]{display:none!important}
+canvas{display:block}button,#hint{color:inherit;background:#21180e60;border:1px solid #fff4;border-radius:22px;padding:12px 18px;font:inherit;backdrop-filter:blur(8px)}
+button{cursor:pointer;position:fixed;right:20px;top:20px}button:hover{background:#21180e88}
+#hint{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+#title{position:fixed;top:26px;left:24px;letter-spacing:5px;font-weight:bold;text-shadow:0 1px 5px #0008;pointer-events:none}
+#pad{display:none;position:fixed;bottom:32px;left:32px;border:1px solid #fff7;border-radius:50%;width:112px;height:112px;background:#28201633}i{display:block;margin:34px;background:#fffb;width:42px;height:42px;border-radius:50%}
+@media(pointer:coarse){#pad{display:block}#hint{left:auto;right:15px;transform:none;font-size:12px;max-width:45%;white-space:normal}}
+@media(max-width:700px){#hint{font-size:12px;white-space:normal;width:80%}}
+#hud{position:fixed;bottom:22px;right:22px;text-shadow:0 1px 5px #341;letter-spacing:1px;pointer-events:none}
+#action{display:none;top:auto;bottom:64px}#aim{position:fixed;top:50%;left:50%;width:4px;height:4px;border-radius:4px;background:ivory;pointer-events:none;box-shadow:0 0 3px #0007}
+@media(pointer:coarse){#action{display:block}#hint{bottom:134px}}
+
+#goal{position:fixed;left:24px;top:52px;text-shadow:0 1px 4px #331b0d;pointer-events:none}
+#anchor{top:74px}#vault{top:128px}
+@media(max-width:650px){#goal{width:43%;font-size:13px}button{padding:10px 13px}#hud{bottom:10px;font-size:12px}}
+
+#wood{top:auto;bottom:70px;right:24px}#craft{top:72px;right:195px}#sew{top:128px;right:195px}
+#hud{font-size:13px;letter-spacing:0;max-width:96%;text-align:right}
+@media(pointer:coarse),(max-width:660px){
+ #wood{bottom:115px;right:20px}#craft{top:170px;right:20px}#sew{top:217px;right:20px}
+ #hint{bottom:170px;max-width:45%;right:16px;left:auto;transform:none}
+ #hud{font-size:11px;bottom:9px;right:9px}
+ #vault{top:120px}#goal{max-width:42%}
+}
+@media(max-height:480px){button{padding:7px 11px;font-size:12px}#craft{right:180px;top:60px}#sew{right:180px;top:104px}#anchor{top:60px}#vault{top:104px}#wood{bottom:102px}#hint{bottom:46px;right:30%;max-width:35%}}
+#effects{position:fixed;left:18px;bottom:17px;z-index:2;display:flex;gap:6px}
+#effects button{position:static;font-size:12px;padding:8px 12px}
+@media(pointer:coarse),(max-width:820px){#effects{left:15px;bottom:auto;top:102px;flex-direction:column;align-items:start}#effects button{font-size:11px;padding:7px 9px}}
+@media(max-height:470px){#effects{top:76px;flex-direction:row}#effects button{padding:6px 8px}}
+#effects{max-width:44%;flex-wrap:wrap}
+@media(max-width:820px){#effects{gap:4px;max-width:40%;top:104px}}
+@media(max-height:470px){#effects{top:78px;max-width:32%;gap:3px}#effects button{font-size:10px;padding:5px}}
+#sense{position:fixed;top:79px;left:24px;font-size:12px;text-shadow:0 1px 4px #29170d;pointer-events:none;display:flex;gap:12px}
+@media(max-width:820px),(pointer:coarse){#sense{top:76px;left:18px;font-size:11px;gap:7px}#goal{top:44px;left:18px;font-size:12px}#title{top:18px;left:18px}}
+@media(max-height:470px){#sense{top:auto;bottom:34px;left:auto;right:14px}}
+#jump{display:none}
+@media(pointer:coarse){#jump{display:block;top:auto;right:17px;bottom:65px}#action{right:128px;bottom:65px}}
+#effects{height:fit-content;align-items:flex-start} @media(max-height:470px){#effects{bottom:auto}} @media(pointer:coarse){#action[hidden]{display:none}} #dash{top:auto;bottom:54px;left:18px;right:auto;font-size:12px;padding:9px 13px}
+#danger{position:fixed;top:30%;left:50%;transform:translateX(-50%);font-weight:bold;text-shadow:0 1px 4px #230e03;pointer-events:none;white-space:nowrap}
+@media(pointer:coarse){#dash{right:19px;left:auto;bottom:112px;padding:11px 15px}#wood{bottom:158px}#danger{top:35%}}
+@media(max-height:470px) and (pointer:coarse){#dash{right:218px;bottom:65px}#wood{bottom:104px}}
+#alarm.counting{font-weight:bold;background:#472819cf;border-radius:8px;padding:5px 9px;font-variant-numeric:tabular-nums}
+#sense{align-items:center}
+@media(max-width:600px){#sense{left:12px;gap:6px;font-size:10px}}
+#place{position:fixed;top:19px;left:50%;transform:translateX(-50%);text-shadow:0 1px 6px #271507;font-size:14px;pointer-events:none}
+@media(max-width:760px){#place{top:25%;font-size:11px}}
+
+body{font-family:system-ui,Arial,sans-serif;color:#fff5da}
+button,#hud,#sense,#hint:not([hidden]){background:linear-gradient(110deg,#1e1c19dd,#342820a8);border:1px solid #f1d39d61;border-radius:5px;box-shadow:0 3px 12px #24150721}
+button{font-size:12px;letter-spacing:.14px}button:hover,button:focus-visible{background:#3c3026e6;border-color:#e9cc8a}
+#title{font:600 17px Georgia,serif;letter-spacing:6px;color:#fff4ce}
+#title:before{content:'◇';color:#ffd594;margin-right:7px}
+#hud,#sense,#hint:not([hidden]){padding:8px 12px;font-variant-numeric:tabular-nums}
+#hud{border-bottom:3px solid transparent;background:linear-gradient(90deg,#db926a var(--life,100%),#58382b var(--life,100%)) bottom/100% 3px no-repeat,linear-gradient(110deg,#211d18d9,#2b241ed9);background-origin:border-box}
+#alarm.counting{color:#ffde9a;background:#793f23;border-radius:2px}
+#goal,#place{font-size:13px;font-weight:500;text-shadow:0 1px 4px #231408,0 1px 6px #28180c}
+#danger{max-width:40vw}
+@media(min-width:821px) and (pointer:fine){#dash{bottom:63px}#effects{max-width:52%}#hud{max-width:44%}#hint{bottom:15%}}
+@media(max-height:470px),(pointer:coarse){#hud,#sense,#hint:not([hidden]){padding:4px 7px;font-size:10px}#sense{bottom:39px;top:auto;left:auto;right:10px}#goal,#place{font-size:11px}#title{font-size:14px}#action,#jump,#dash{bottom:72px}#wood{bottom:118px}}
+</style><div id="place"></div><button id="dash">Рывок · Z</button><div id="danger" hidden></div><button id="jump">Прыжок</button><div id="sense"><span id="gauge"></span><span id="alarm"></span></div><div id="effects"><button id="viewSwitch">От 3-го · T</button><button id="equip" hidden></button><button id="sound" title="M · включить или выключить звук"></button><button id="light" title="L · уменьшить яркость молний"></button></div><button hidden id="wood"></button><button hidden id="craft"></button><button hidden id="sew">Рюкзак · 2 ткани · V</button><div id="goal"></div><button id="anchor" hidden></button><button id="vault" hidden></button>
+<div id="aim"></div><div id="hud"></div><button id="action">Удар</button><canvas id="view"></canvas><div id="title">ПУСТОШЬ</div><button id="weather">Сигнал · B</button><div id="pad"><i></i></div><div id="hint">Подготовка рельефа…</div>
+<script src="controls.js"></script><script src="three.min.js"></script><script src="loader.js"></script><script src="assets.js"></script><script src="surfaces.js"></script><script src="bones.js"></script><script src="quarry.js"></script><script src="world.js"></script><script src="architecture.js"></script><script src="encounter.js"></script><script src="base.js"></script><script src="work.js"></script><script src="weather.js"></script><script src="traveller.js"></script><script src="leviathan.js"></script><script src="deep.js"></script><script src="rush.js"></script><script src="sigil.js"></script><script src="relics.js"></script><script src="cloth.js"></script><script src="passage.js"></script><script src="focus.js"></script><script src="wardens.js"></script><script src="grimoire.js"></script><script src="satchel.js"></script><script src="sorcery.js"></script><script src="venom.js"></script><script src="static.js"></script><script src="ridge.js"></script><script src="delver.js"></script><script src="vault.js"></script><script src="rift.js"></script><script src="onyx.js"></script><script src="play.js"></script></html>

@@ -1,0 +1,11 @@
+from single import *
+p=page(False,960,540)
+p.wait_for_function('mana>=252',timeout=90000)
+print('real RAF',p.evaluate('[mana,t,flow(),document.querySelector("#draining").textContent]'))
+p.keyboard.down('w')
+p.wait_for_function('!home',timeout=90000)
+p.keyboard.up('w')
+p.wait_for_function('flow()<0 && t>4',timeout=90000)
+print('storm',p.evaluate('[mana,t,flow(),document.querySelector("#draining").textContent]'))
+p.screenshot(path='Vault-Storm.jpg',quality=91)
+browser.close()
