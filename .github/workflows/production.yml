@@ -1,0 +1,72 @@
+name: Deploy sandgame.xedoc.ru
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandgame-production
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository == 'dirtydoll/sandgame' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and check routes
+        run: |
+          python3 tools/bundle.py
+          node checks/graph.cjs
+      - name: Check WebGL rendering and movement
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install playwright==1.55.0
+          ln -s "$(command -v google-chrome)" "$RUNNER_TEMP/venv/bin/chromium"
+          PATH="$RUNNER_TEMP/venv/bin:$PATH" python checks/smoke.py
+          cp Wasteland-*.html "$RUNNER_TEMP/index.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game
+          path: ${{ runner.temp }}/index.html
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      id-token: write
+    environment:
+      name: production
+      url: https://sandgame.xedoc.ru/
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: game
+      - name: Publish the verified HTML and check the live SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          site=https://sandgame.xedoc.ru
+          digest=$(sha256sum index.html | cut -d ' ' -f1)
+          token=$(curl -fsSG --max-time 20 --retry 2 \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            --data-urlencode "audience=$site/deploy/$digest" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value)
+          echo "::add-mask::$token"
+          curl -fsS --max-time 60 --retry 3 --retry-all-errors --retry-delay 6 \
+            -H "Authorization: Bearer $token" -H "X-Content-SHA256: $digest" \
+            -H 'Content-Type: text/html' --data-binary @index.html "$site/deploy"
+          test "$(curl -fsS --retry 2 "$site/version.txt")" = "$GITHUB_SHA"
+          curl -fsS --compressed --retry 2 "$site/" -o live.html
+          echo "$digest  live.html" | sha256sum --check -
